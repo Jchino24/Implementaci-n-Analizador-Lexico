@@ -3,7 +3,7 @@ main() {
     if (1 < 2) {
         println("ok");
     }
-    while (0) {
+    while (1 > 2) {
         println("no");
     }
 }
