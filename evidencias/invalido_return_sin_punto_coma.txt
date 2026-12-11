@@ -1,6 +1,6 @@
 ============================================================
- ANALIZADOR LÉXICO Y SINTÁCTICO - LENGUAJE LP
- Entregable 2: gramática completa y AST
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
 ============================================================
 Archivo: casos_de_prueba/invalido_return_sin_punto_coma.lp
 
@@ -31,12 +31,14 @@ SECUENCIA DE TOKENS
 ------------------------------------------------------------
 Total: 20 tokens
 
-DIAGNÓSTICO
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
 ------------------------------------------------------------
 [ERROR SINTACTICO] Línea 3: se esperaba ';' al final de la sentencia RETORNO, pero se encontró '}'
       3 | }
         | ^
         Sugerencia: Falta ';' al final de la sentencia de la línea 2.
+
+El análisis semántico no se ejecuta porque el programa contiene errores léxicos o sintácticos.
 
 ============================================================
 RESULTADO FINAL: PROGRAMA CON ERRORES

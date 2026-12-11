@@ -1,0 +1,151 @@
+============================================================
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
+============================================================
+Archivo: casos_de_prueba/valido_semantico_ambitos.lp
+
+SECUENCIA DE TOKENS
+------------------------------------------------------------
+#    LEXEMA                  TOKEN           LINEA
+------------------------------------------------------------
+1    main                    MAIN            1
+2    (                       (               1
+3    )                       )               1
+4    {                       {               1
+5    int                     INT             2
+6    x                       ID              2
+7    ;                       ;               2
+8    x                       ID              3
+9    =                       =               3
+10   1                       NUM_INT         3
+11   ;                       ;               3
+12   if                      IF              4
+13   (                       (               4
+14   x                       ID              4
+15   >                       COMP            4
+16   0                       NUM_INT         4
+17   )                       )               4
+18   {                       {               4
+19   int                     INT             5
+20   x                       ID              5
+21   ;                       ;               5
+22   x                       ID              6
+23   =                       =               6
+24   2                       NUM_INT         6
+25   ;                       ;               6
+26   println                 PRINTLN         7
+27   (                       (               7
+28   x                       ID              7
+29   )                       )               7
+30   ;                       ;               7
+31   }                       }               8
+32   x                       ID              9
+33   =                       =               9
+34   x                       ID              9
+35   +                       +               9
+36   1                       NUM_INT         9
+37   ;                       ;               9
+38   while                   WHILE           10
+39   (                       (               10
+40   x                       ID              10
+41   <                       COMP            10
+42   10                      NUM_INT         10
+43   )                       )               10
+44   {                       {               10
+45   int                     INT             11
+46   y                       ID              11
+47   ;                       ;               11
+48   y                       ID              12
+49   =                       =               12
+50   x                       ID              12
+51   ;                       ;               12
+52   println                 PRINTLN         13
+53   (                       (               13
+54   y                       ID              13
+55   )                       )               13
+56   ;                       ;               13
+57   x                       ID              14
+58   =                       =               14
+59   x                       ID              14
+60   +                       +               14
+61   1                       NUM_INT         14
+62   ;                       ;               14
+63   }                       }               15
+64   }                       }               16
+------------------------------------------------------------
+Total: 64 tokens
+
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
+------------------------------------------------------------
+Sin errores léxicos ni sintácticos.
+
+ÁRBOL DE SINTAXIS ABSTRACTA (AST)
+------------------------------------------------------------
+Programa
+  Principal
+    Bloque
+      Declaracion: int
+        Variable: x
+      Asignacion: x
+        Literal: 1
+      If
+        Condicion
+          Binaria: >
+            Identificador: x
+            Literal: 0
+        Entonces
+          Bloque
+            Declaracion: int
+              Variable: x
+            Asignacion: x
+              Literal: 2
+            Escritura
+              Identificador: x
+      Asignacion: x
+        Binaria: +
+          Identificador: x
+          Literal: 1
+      While
+        Condicion
+          Binaria: <
+            Identificador: x
+            Literal: 10
+        Cuerpo
+          Bloque
+            Declaracion: int
+              Variable: y
+            Asignacion: y
+              Identificador: x
+            Escritura
+              Identificador: y
+            Asignacion: x
+              Binaria: +
+                Identificador: x
+                Literal: 1
+
+============================================================
+=== ANÁLISIS SEMÁNTICO ===
+============================================================
+
+TABLA DE SÍMBOLOS
+----------------------------------------------------------------------------------------------------------------
+#   NOMBRE          TIPO              ANCHO  OFFSET  CONTEXTO    CATEGORIA  AMBITO                  NIVEL LINEA
+----------------------------------------------------------------------------------------------------------------
+1   main            void              0      0       global      funcion    global                  0     1
+2   x               int               4      0       main        variable   main                    1     2
+3   x               int               4      4       main        variable   main.bloque1            2     5
+4   y               int               4      8       main        variable   main.bloque2            2     11
+----------------------------------------------------------------------------------------------------------------
+Total: 4 símbolo(s) registrado(s).
+
+FIRMAS DE FUNCIONES
+------------------------------------------------------------------------
+main() -> void
+------------------------------------------------------------------------
+
+DIAGNÓSTICO SEMÁNTICO
+------------------------------------------------------------
+Sin errores semánticos.
+
+============================================================
+RESULTADO FINAL: PROGRAMA SEMÁNTICAMENTE VÁLIDO

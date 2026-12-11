@@ -1,0 +1,113 @@
+============================================================
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
+============================================================
+Archivo: casos_de_prueba/invalido_semantico_llamada_tipos.lp
+
+SECUENCIA DE TOKENS
+------------------------------------------------------------
+#    LEXEMA                  TOKEN           LINEA
+------------------------------------------------------------
+1    int                     INT             1
+2    cuadrado                ID              1
+3    (                       (               1
+4    int                     INT             1
+5    n                       ID              1
+6    )                       )               1
+7    {                       {               1
+8    return                  RETURN          2
+9    n                       ID              2
+10   *                       *               2
+11   n                       ID              2
+12   ;                       ;               2
+13   }                       }               3
+14   main                    MAIN            5
+15   (                       (               5
+16   )                       )               5
+17   {                       {               5
+18   int                     INT             6
+19   x                       ID              6
+20   ;                       ;               6
+21   x                       ID              7
+22   =                       =               7
+23   func                    FUNC            7
+24   cuadrado                ID              7
+25   (                       (               7
+26   dos                     TEXTO           7
+27   )                       )               7
+28   ;                       ;               7
+29   x                       ID              8
+30   =                       =               8
+31   func                    FUNC            8
+32   cuadrado                ID              8
+33   (                       (               8
+34   2.5                     NUM_DEC         8
+35   )                       )               8
+36   ;                       ;               8
+37   }                       }               9
+------------------------------------------------------------
+Total: 37 tokens
+
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
+------------------------------------------------------------
+Sin errores léxicos ni sintácticos.
+
+ÁRBOL DE SINTAXIS ABSTRACTA (AST)
+------------------------------------------------------------
+Programa
+  Funcion: cuadrado
+    TipoRetorno: int
+    Parametros
+      Parametro: n
+        Tipo: int
+    Bloque
+      Retorno
+        Binaria: *
+          Identificador: n
+          Identificador: n
+  Principal
+    Bloque
+      Declaracion: int
+        Variable: x
+      Asignacion: x
+        Llamada: cuadrado
+          Texto: dos
+      Asignacion: x
+        Llamada: cuadrado
+          Literal: 2.5
+
+============================================================
+=== ANÁLISIS SEMÁNTICO ===
+============================================================
+
+TABLA DE SÍMBOLOS
+----------------------------------------------------------------------------------------------------------------
+#   NOMBRE          TIPO              ANCHO  OFFSET  CONTEXTO    CATEGORIA  AMBITO                  NIVEL LINEA
+----------------------------------------------------------------------------------------------------------------
+1   cuadrado        int               0      0       global      funcion    global                  0     1
+2   main            void              0      0       global      funcion    global                  0     5
+3   n               int               4      0       cuadrado    parametro  cuadrado                1     1
+4   x               int               4      0       main        variable   main                    1     6
+----------------------------------------------------------------------------------------------------------------
+Total: 4 símbolo(s) registrado(s).
+
+FIRMAS DE FUNCIONES
+------------------------------------------------------------------------
+cuadrado(int n) -> int
+main() -> void
+------------------------------------------------------------------------
+
+DIAGNÓSTICO SEMÁNTICO
+------------------------------------------------------------
+[ERROR SEMÁNTICO SEM11] Línea 7, columna 23: el argumento 1 de 'cuadrado' debe ser de tipo 'int'; se obtuvo 'texto'
+      7 |     x = func cuadrado("dos");
+        |                       ^
+        Sugerencia: Solo se permite la conversión implícita de int a float.
+
+[ERROR SEMÁNTICO SEM11] Línea 8, columna 23: el argumento 1 de 'cuadrado' debe ser de tipo 'int'; se obtuvo 'float'
+      8 |     x = func cuadrado(2.5);
+        |                       ^
+        Sugerencia: Solo se permite la conversión implícita de int a float.
+
+============================================================
+RESULTADO FINAL: PROGRAMA SEMÁNTICAMENTE INVÁLIDO

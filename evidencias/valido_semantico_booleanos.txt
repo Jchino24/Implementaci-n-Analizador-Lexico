@@ -1,0 +1,144 @@
+============================================================
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
+============================================================
+Archivo: casos_de_prueba/valido_semantico_booleanos.lp
+
+SECUENCIA DE TOKENS
+------------------------------------------------------------
+#    LEXEMA                  TOKEN           LINEA
+------------------------------------------------------------
+1    main                    MAIN            1
+2    (                       (               1
+3    )                       )               1
+4    {                       {               1
+5    boolean                 BOOLEAN         2
+6    a                       ID              2
+7    ;                       ;               2
+8    boolean                 BOOLEAN         3
+9    b                       ID              3
+10   ;                       ;               3
+11   int                     INT             4
+12   x                       ID              4
+13   ;                       ;               4
+14   x                       ID              5
+15   =                       =               5
+16   5                       NUM_INT         5
+17   ;                       ;               5
+18   a                       ID              6
+19   =                       =               6
+20   x                       ID              6
+21   >                       COMP            6
+22   0                       NUM_INT         6
+23   ;                       ;               6
+24   b                       ID              7
+25   =                       =               7
+26   !                       !               7
+27   a                       ID              7
+28   ||                      ||              7
+29   (                       (               7
+30   x                       ID              7
+31   ==                      COMP            7
+32   5                       NUM_INT         7
+33   )                       )               7
+34   ;                       ;               7
+35   if                      IF              8
+36   (                       (               8
+37   a                       ID              8
+38   &&                      &&              8
+39   b                       ID              8
+40   )                       )               8
+41   {                       {               8
+42   println                 PRINTLN         9
+43   (                       (               9
+44   ok                      TEXTO           9
+45   )                       )               9
+46   ;                       ;               9
+47   }                       }               10
+48   while                   WHILE           11
+49   (                       (               11
+50   !                       !               11
+51   b                       ID              11
+52   )                       )               11
+53   {                       {               11
+54   b                       ID              12
+55   =                       =               12
+56   a                       ID              12
+57   ;                       ;               12
+58   }                       }               13
+59   }                       }               14
+------------------------------------------------------------
+Total: 59 tokens
+
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
+------------------------------------------------------------
+Sin errores léxicos ni sintácticos.
+
+ÁRBOL DE SINTAXIS ABSTRACTA (AST)
+------------------------------------------------------------
+Programa
+  Principal
+    Bloque
+      Declaracion: boolean
+        Variable: a
+      Declaracion: boolean
+        Variable: b
+      Declaracion: int
+        Variable: x
+      Asignacion: x
+        Literal: 5
+      Asignacion: a
+        Binaria: >
+          Identificador: x
+          Literal: 0
+      Asignacion: b
+        Binaria: ||
+          Unaria: !
+            Identificador: a
+          Binaria: ==
+            Identificador: x
+            Literal: 5
+      If
+        Condicion
+          Binaria: &&
+            Identificador: a
+            Identificador: b
+        Entonces
+          Bloque
+            Escritura
+              Texto: ok
+      While
+        Condicion
+          Unaria: !
+            Identificador: b
+        Cuerpo
+          Bloque
+            Asignacion: b
+              Identificador: a
+
+============================================================
+=== ANÁLISIS SEMÁNTICO ===
+============================================================
+
+TABLA DE SÍMBOLOS
+----------------------------------------------------------------------------------------------------------------
+#   NOMBRE          TIPO              ANCHO  OFFSET  CONTEXTO    CATEGORIA  AMBITO                  NIVEL LINEA
+----------------------------------------------------------------------------------------------------------------
+1   main            void              0      0       global      funcion    global                  0     1
+2   a               boolean           1      0       main        variable   main                    1     2
+3   b               boolean           1      1       main        variable   main                    1     3
+4   x               int               4      2       main        variable   main                    1     4
+----------------------------------------------------------------------------------------------------------------
+Total: 4 símbolo(s) registrado(s).
+
+FIRMAS DE FUNCIONES
+------------------------------------------------------------------------
+main() -> void
+------------------------------------------------------------------------
+
+DIAGNÓSTICO SEMÁNTICO
+------------------------------------------------------------
+Sin errores semánticos.
+
+============================================================
+RESULTADO FINAL: PROGRAMA SEMÁNTICAMENTE VÁLIDO

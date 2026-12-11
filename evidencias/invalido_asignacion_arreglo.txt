@@ -1,6 +1,6 @@
 ============================================================
- ANALIZADOR LÉXICO Y SINTÁCTICO - LENGUAJE LP
- Entregable 2: gramática completa y AST
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
 ============================================================
 Archivo: casos_de_prueba/invalido_asignacion_arreglo.lp
 
@@ -29,12 +29,14 @@ SECUENCIA DE TOKENS
 ------------------------------------------------------------
 Total: 18 tokens
 
-DIAGNÓSTICO
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
 ------------------------------------------------------------
 [ERROR SINTACTICO] Línea 3: se esperaba un identificador sin subíndices en la asignación en ASIGNACION, pero se encontró '['
       3 |     notas[0] = 1;
         |          ^
         Sugerencia: La gramática no permite asignar a un elemento de arreglo.
+
+El análisis semántico no se ejecuta porque el programa contiene errores léxicos o sintácticos.
 
 ============================================================
 RESULTADO FINAL: PROGRAMA CON ERRORES

@@ -1,6 +1,6 @@
 ============================================================
- ANALIZADOR LÉXICO Y SINTÁCTICO - LENGUAJE LP
- Entregable 2: gramática completa y AST
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
 ============================================================
 Archivo: casos_de_prueba/invalido_if_sin_parentesis.lp
 
@@ -27,11 +27,13 @@ SECUENCIA DE TOKENS
 ------------------------------------------------------------
 Total: 16 tokens
 
-DIAGNÓSTICO
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
 ------------------------------------------------------------
 [ERROR SINTACTICO] Línea 2: se esperaba '(' después de 'if' en SELECCION, pero se encontró '1' (NUM_INT)
       2 |     if 1 < 2 {
         |        ^
+
+El análisis semántico no se ejecuta porque el programa contiene errores léxicos o sintácticos.
 
 ============================================================
 RESULTADO FINAL: PROGRAMA CON ERRORES

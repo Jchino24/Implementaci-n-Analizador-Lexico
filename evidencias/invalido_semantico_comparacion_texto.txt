@@ -1,0 +1,86 @@
+============================================================
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
+============================================================
+Archivo: casos_de_prueba/invalido_semantico_comparacion_texto.lp
+
+SECUENCIA DE TOKENS
+------------------------------------------------------------
+#    LEXEMA                  TOKEN           LINEA
+------------------------------------------------------------
+1    main                    MAIN            1
+2    (                       (               1
+3    )                       )               1
+4    {                       {               1
+5    int                     INT             2
+6    x                       ID              2
+7    ;                       ;               2
+8    x                       ID              3
+9    =                       =               3
+10   1                       NUM_INT         3
+11   ;                       ;               3
+12   if                      IF              4
+13   (                       (               4
+14   x                       ID              4
+15   ==                      COMP            4
+16   hola                    TEXTO           4
+17   )                       )               4
+18   {                       {               4
+19   x                       ID              5
+20   =                       =               5
+21   2                       NUM_INT         5
+22   ;                       ;               5
+23   }                       }               6
+24   }                       }               7
+------------------------------------------------------------
+Total: 24 tokens
+
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
+------------------------------------------------------------
+Sin errores léxicos ni sintácticos.
+
+ÁRBOL DE SINTAXIS ABSTRACTA (AST)
+------------------------------------------------------------
+Programa
+  Principal
+    Bloque
+      Declaracion: int
+        Variable: x
+      Asignacion: x
+        Literal: 1
+      If
+        Condicion
+          Binaria: ==
+            Identificador: x
+            Texto: hola
+        Entonces
+          Bloque
+            Asignacion: x
+              Literal: 2
+
+============================================================
+=== ANÁLISIS SEMÁNTICO ===
+============================================================
+
+TABLA DE SÍMBOLOS
+----------------------------------------------------------------------------------------------------------------
+#   NOMBRE          TIPO              ANCHO  OFFSET  CONTEXTO    CATEGORIA  AMBITO                  NIVEL LINEA
+----------------------------------------------------------------------------------------------------------------
+1   main            void              0      0       global      funcion    global                  0     1
+2   x               int               4      0       main        variable   main                    1     2
+----------------------------------------------------------------------------------------------------------------
+Total: 2 símbolo(s) registrado(s).
+
+FIRMAS DE FUNCIONES
+------------------------------------------------------------------------
+main() -> void
+------------------------------------------------------------------------
+
+DIAGNÓSTICO SEMÁNTICO
+------------------------------------------------------------
+[ERROR SEMÁNTICO SEM07] Línea 4, columna 11: no se pueden comparar valores de tipo 'int' y 'texto' con '=='
+      4 |     if (x == "hola") {
+        |           ^
+
+============================================================
+RESULTADO FINAL: PROGRAMA SEMÁNTICAMENTE INVÁLIDO

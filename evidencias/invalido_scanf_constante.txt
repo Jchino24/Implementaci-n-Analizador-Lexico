@@ -1,6 +1,6 @@
 ============================================================
- ANALIZADOR LÉXICO Y SINTÁCTICO - LENGUAJE LP
- Entregable 2: gramática completa y AST
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
 ============================================================
 Archivo: casos_de_prueba/invalido_scanf_constante.lp
 
@@ -21,11 +21,13 @@ SECUENCIA DE TOKENS
 ------------------------------------------------------------
 Total: 10 tokens
 
-DIAGNÓSTICO
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
 ------------------------------------------------------------
 [ERROR SINTACTICO] Línea 2: se esperaba un identificador de variable en TERMINO_LECTURA, pero se encontró '1' (NUM_INT)
       2 |     scanf(1);
         |           ^
+
+El análisis semántico no se ejecuta porque el programa contiene errores léxicos o sintácticos.
 
 ============================================================
 RESULTADO FINAL: PROGRAMA CON ERRORES

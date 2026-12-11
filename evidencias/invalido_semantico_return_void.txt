@@ -1,0 +1,42 @@
+============================================================
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
+============================================================
+Archivo: casos_de_prueba/invalido_semantico_return_void.lp
+
+SECUENCIA DE TOKENS
+------------------------------------------------------------
+#    LEXEMA                  TOKEN           LINEA
+------------------------------------------------------------
+1    void                    VOID            1
+2    f                       ID              1
+3    (                       (               1
+4    )                       )               1
+5    {                       {               1
+6    return                  RETURN          2
+7    1                       NUM_INT         2
+8    ;                       ;               2
+9    }                       }               3
+10   main                    MAIN            5
+11   (                       (               5
+12   )                       )               5
+13   {                       {               5
+14   func                    FUNC            6
+15   f                       ID              6
+16   (                       (               6
+17   )                       )               6
+18   ;                       ;               6
+19   }                       }               7
+------------------------------------------------------------
+Total: 19 tokens
+
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
+------------------------------------------------------------
+[ERROR SINTACTICO] Línea 6: se esperaba una lectura, escritura, asignación, llamada, if, while o return en COMANDO, pero se encontró ';'
+      6 |     func f();
+        |             ^
+
+El análisis semántico no se ejecuta porque el programa contiene errores léxicos o sintácticos.
+
+============================================================
+RESULTADO FINAL: PROGRAMA CON ERRORES

@@ -1,6 +1,6 @@
 ============================================================
- ANALIZADOR LÉXICO Y SINTÁCTICO - LENGUAJE LP
- Entregable 2: gramática completa y AST
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
 ============================================================
 Archivo: casos_de_prueba/invalido_dimension_sin_cerrar.lp
 
@@ -28,11 +28,13 @@ SECUENCIA DE TOKENS
 ------------------------------------------------------------
 Total: 17 tokens
 
-DIAGNÓSTICO
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
 ------------------------------------------------------------
 [ERROR SINTACTICO] Línea 2: se esperaba ']' para cerrar la DIMENSION en DIMENSION, pero se encontró 'notas' (ID)
       2 |     int[10 notas;
         |            ^
+
+El análisis semántico no se ejecuta porque el programa contiene errores léxicos o sintácticos.
 
 ============================================================
 RESULTADO FINAL: PROGRAMA CON ERRORES

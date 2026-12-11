@@ -1,0 +1,118 @@
+============================================================
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
+============================================================
+Archivo: casos_de_prueba/valido_semantico_parametro_arreglo.lp
+
+SECUENCIA DE TOKENS
+------------------------------------------------------------
+#    LEXEMA                  TOKEN           LINEA
+------------------------------------------------------------
+1    int                     INT             1
+2    f                       ID              1
+3    (                       (               1
+4    int                     INT             1
+5    [                       [               1
+6    3                       NUM_INT         1
+7    ]                       ]               1
+8    datos                   ID              1
+9    )                       )               1
+10   {                       {               1
+11   int                     INT             2
+12   x                       ID              2
+13   ;                       ;               2
+14   x                       ID              3
+15   =                       =               3
+16   datos                   ID              3
+17   [                       [               3
+18   0                       NUM_INT         3
+19   ]                       ]               3
+20   ;                       ;               3
+21   return                  RETURN          4
+22   x                       ID              4
+23   ;                       ;               4
+24   }                       }               5
+25   main                    MAIN            7
+26   (                       (               7
+27   )                       )               7
+28   {                       {               7
+29   int                     INT             8
+30   [                       [               8
+31   3                       NUM_INT         8
+32   ]                       ]               8
+33   valores                 ID              8
+34   ;                       ;               8
+35   int                     INT             9
+36   total                   ID              9
+37   ;                       ;               9
+38   total                   ID              10
+39   =                       =               10
+40   func                    FUNC            10
+41   f                       ID              10
+42   (                       (               10
+43   valores                 ID              10
+44   )                       )               10
+45   ;                       ;               10
+46   }                       }               11
+------------------------------------------------------------
+Total: 46 tokens
+
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
+------------------------------------------------------------
+Sin errores léxicos ni sintácticos.
+
+ÁRBOL DE SINTAXIS ABSTRACTA (AST)
+------------------------------------------------------------
+Programa
+  Funcion: f
+    TipoRetorno: int
+    Parametros
+      Parametro: datos
+        Tipo: int[3]
+    Bloque
+      Declaracion: int
+        Variable: x
+      Asignacion: x
+        AccesoArreglo: datos
+          Literal: 0
+      Retorno
+        Identificador: x
+  Principal
+    Bloque
+      Declaracion: int[3]
+        Variable: valores
+      Declaracion: int
+        Variable: total
+      Asignacion: total
+        Llamada: f
+          Identificador: valores
+
+============================================================
+=== ANÁLISIS SEMÁNTICO ===
+============================================================
+
+TABLA DE SÍMBOLOS
+----------------------------------------------------------------------------------------------------------------
+#   NOMBRE          TIPO              ANCHO  OFFSET  CONTEXTO    CATEGORIA  AMBITO                  NIVEL LINEA
+----------------------------------------------------------------------------------------------------------------
+1   f               int               0      0       global      funcion    global                  0     1
+2   main            void              0      0       global      funcion    global                  0     7
+3   datos           int[3]            12     0       f           parametro  f                       1     1
+4   x               int               4      12      f           variable   f                       1     2
+5   valores         int[3]            12     0       main        variable   main                    1     8
+6   total           int               4      12      main        variable   main                    1     9
+----------------------------------------------------------------------------------------------------------------
+Total: 6 símbolo(s) registrado(s).
+
+FIRMAS DE FUNCIONES
+------------------------------------------------------------------------
+f(int[3] datos) -> int
+main() -> void
+------------------------------------------------------------------------
+
+DIAGNÓSTICO SEMÁNTICO
+------------------------------------------------------------
+Sin errores semánticos.
+
+============================================================
+RESULTADO FINAL: PROGRAMA SEMÁNTICAMENTE VÁLIDO

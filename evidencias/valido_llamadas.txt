@@ -1,6 +1,6 @@
 ============================================================
- ANALIZADOR LÉXICO Y SINTÁCTICO - LENGUAJE LP
- Entregable 2: gramática completa y AST
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
 ============================================================
 Archivo: casos_de_prueba/valido_llamadas.lp
 
@@ -64,9 +64,9 @@ SECUENCIA DE TOKENS
 ------------------------------------------------------------
 Total: 53 tokens
 
-DIAGNÓSTICO
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
 ------------------------------------------------------------
-Sin errores sintácticos.
+Sin errores léxicos ni sintácticos.
 
 ÁRBOL DE SINTAXIS ABSTRACTA (AST)
 ------------------------------------------------------------
@@ -101,4 +101,31 @@ Programa
         Identificador: valor
 
 ============================================================
-RESULTADO FINAL: PROGRAMA VÁLIDO
+=== ANÁLISIS SEMÁNTICO ===
+============================================================
+
+TABLA DE SÍMBOLOS
+----------------------------------------------------------------------------------------------------------------
+#   NOMBRE          TIPO              ANCHO  OFFSET  CONTEXTO    CATEGORIA  AMBITO                  NIVEL LINEA
+----------------------------------------------------------------------------------------------------------------
+1   saludar         void              0      0       global      funcion    global                  0     1
+2   duplicar        int               0      0       global      funcion    global                  0     5
+3   main            void              0      0       global      funcion    global                  0     9
+4   n               int               4      0       duplicar    parametro  duplicar                1     5
+5   valor           int               4      0       main        variable   main                    1     10
+----------------------------------------------------------------------------------------------------------------
+Total: 5 símbolo(s) registrado(s).
+
+FIRMAS DE FUNCIONES
+------------------------------------------------------------------------
+saludar() -> void
+duplicar(int n) -> int
+main() -> void
+------------------------------------------------------------------------
+
+DIAGNÓSTICO SEMÁNTICO
+------------------------------------------------------------
+Sin errores semánticos.
+
+============================================================
+RESULTADO FINAL: PROGRAMA SEMÁNTICAMENTE VÁLIDO

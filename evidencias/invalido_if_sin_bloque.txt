@@ -1,6 +1,6 @@
 ============================================================
- ANALIZADOR LÉXICO Y SINTÁCTICO - LENGUAJE LP
- Entregable 2: gramática completa y AST
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
 ============================================================
 Archivo: casos_de_prueba/invalido_if_sin_bloque.lp
 
@@ -33,12 +33,14 @@ SECUENCIA DE TOKENS
 ------------------------------------------------------------
 Total: 22 tokens
 
-DIAGNÓSTICO
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
 ------------------------------------------------------------
 [ERROR SINTACTICO] Línea 5: se esperaba '{' para iniciar el bloque en BLOQUE, pero se encontró 'a' (ID)
       5 |         a = 2;
         |         ^
         Sugerencia: El cuerpo debe ir entre llaves: { ... }
+
+El análisis semántico no se ejecuta porque el programa contiene errores léxicos o sintácticos.
 
 ============================================================
 RESULTADO FINAL: PROGRAMA CON ERRORES

@@ -1,6 +1,6 @@
 ============================================================
- ANALIZADOR LÉXICO Y SINTÁCTICO - LENGUAJE LP
- Entregable 2: gramática completa y AST
+ ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP
+ Entregable 3: integración de fases y tabla de símbolos
 ============================================================
 Archivo: casos_de_prueba/valido_funciones.lp
 
@@ -95,9 +95,9 @@ SECUENCIA DE TOKENS
 ------------------------------------------------------------
 Total: 84 tokens
 
-DIAGNÓSTICO
+DIAGNÓSTICO LÉXICO Y SINTÁCTICO
 ------------------------------------------------------------
-Sin errores sintácticos.
+Sin errores léxicos ni sintácticos.
 
 ÁRBOL DE SINTAXIS ABSTRACTA (AST)
 ------------------------------------------------------------
@@ -152,4 +152,36 @@ Programa
         Identificador: p
 
 ============================================================
-RESULTADO FINAL: PROGRAMA VÁLIDO
+=== ANÁLISIS SEMÁNTICO ===
+============================================================
+
+TABLA DE SÍMBOLOS
+----------------------------------------------------------------------------------------------------------------
+#   NOMBRE          TIPO              ANCHO  OFFSET  CONTEXTO    CATEGORIA  AMBITO                  NIVEL LINEA
+----------------------------------------------------------------------------------------------------------------
+1   suma            int               0      0       global      funcion    global                  0     1
+2   promedio        float             0      0       global      funcion    global                  0     7
+3   main            void              0      0       global      funcion    global                  0     11
+4   a               int               4      0       suma        parametro  suma                    1     1
+5   b               int               4      4       suma        parametro  suma                    1     1
+6   resultado       int               4      8       suma        variable   suma                    1     2
+7   a               float             8      0       promedio    parametro  promedio                1     7
+8   b               float             8      8       promedio    parametro  promedio                1     7
+9   x               int               4      0       main        variable   main                    1     12
+10  p               float             8      4       main        variable   main                    1     13
+----------------------------------------------------------------------------------------------------------------
+Total: 10 símbolo(s) registrado(s).
+
+FIRMAS DE FUNCIONES
+------------------------------------------------------------------------
+suma(int a, int b) -> int
+promedio(float a, float b) -> float
+main() -> void
+------------------------------------------------------------------------
+
+DIAGNÓSTICO SEMÁNTICO
+------------------------------------------------------------
+Sin errores semánticos.
+
+============================================================
+RESULTADO FINAL: PROGRAMA SEMÁNTICAMENTE VÁLIDO
