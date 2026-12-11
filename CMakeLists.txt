@@ -11,8 +11,13 @@ add_executable(analizador
     src/Lexer.cpp
     src/Token.cpp
     src/Parser.cpp
+    src/Semantico.cpp
+    src/Consola.cpp
 )
 
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     target_compile_options(analizador PRIVATE -Wall -Wextra)
+elseif(MSVC)
+    # Los mensajes del compilador estan en UTF-8.
+    target_compile_options(analizador PRIVATE /utf-8)
 endif()

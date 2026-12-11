@@ -122,6 +122,8 @@ private:
     bool consumir(TokenType tipo);
     static bool esTipoBase(TokenType tipo);
     static std::string describirToken(const Token& token);
+    static AstNodo crearNodo(const std::string& tipo, const std::string& valor,
+                             const Token& token);
     std::size_t saltarTipoEn(std::size_t indice) const;
     bool esInicioFuncion() const;
     void sincronizar();

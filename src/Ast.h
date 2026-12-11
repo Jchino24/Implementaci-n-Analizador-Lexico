@@ -11,6 +11,10 @@
 struct AstNodo {
     std::string tipo;
     std::string valor;
+    // Posicion del token que origino el nodo. La usa el analizador semantico
+    // para reportar errores con linea y columna. 0 significa "sin posicion".
+    int linea = 0;
+    int columna = 0;
     std::vector<AstNodo> hijos;
 
     AstNodo() = default;

@@ -124,6 +124,14 @@ std::string Parser::describirToken(const Token& token) {
     return "'" + token.lexema + "' (" + tipo + ")";
 }
 
+AstNodo Parser::crearNodo(const std::string& tipo, const std::string& valor,
+                          const Token& token) {
+    AstNodo nodo(tipo, valor);
+    nodo.linea = token.linea;
+    nodo.columna = token.columna;
+    return nodo;
+}
+
 std::size_t Parser::saltarTipoEn(std::size_t indice) const {
     if (indice >= flujo.size()) {
         return indice;
@@ -234,6 +242,8 @@ bool Parser::reconocerPrograma(AstNodo& salida) {
     }
 
     AstNodo programa("Programa");
+    programa.linea = 1;
+    programa.columna = 1;
     for (AstNodo& funcion : funciones) {
         programa.agregar(std::move(funcion));
     }
@@ -298,8 +308,11 @@ bool Parser::reconocerDeclaracionFuncion(AstNodo& funcion) {
         return false;
     }
 
-    AstNodo nodo("Funcion", nombre.lexema);
-    nodo.agregar(AstNodo("TipoRetorno", retorno.completo));
+    AstNodo nodo = crearNodo("Funcion", nombre.lexema, nombre);
+    AstNodo tipoRetornoNodo("TipoRetorno", retorno.completo);
+    tipoRetornoNodo.linea = nombre.linea;
+    tipoRetornoNodo.columna = nombre.columna;
+    nodo.agregar(std::move(tipoRetornoNodo));
     AstNodo listaParametros("Parametros");
     for (AstNodo& parametro : parametros) {
         listaParametros.agregar(std::move(parametro));
@@ -392,8 +405,11 @@ bool Parser::reconocerParametros(std::vector<AstNodo>& parametros) {
             return false;
         }
 
-        AstNodo parametro("Parametro", nombre.lexema);
-        parametro.agregar(AstNodo("Tipo", tipo.completo));
+        AstNodo parametro = crearNodo("Parametro", nombre.lexema, nombre);
+        AstNodo tipoNodo("Tipo", tipo.completo);
+        tipoNodo.linea = nombre.linea;
+        tipoNodo.columna = nombre.columna;
+        parametro.agregar(std::move(tipoNodo));
         parametros.push_back(std::move(parametro));
 
         if (!consumir(COMA)) {
@@ -413,6 +429,7 @@ bool Parser::reconocerPrincipal(AstNodo& principal) {
         avanzar();
     }
 
+    const Token tokenMain = actual();
     if (!consumir(MAIN)) {
         errorActual("'main'", "PRINCIPAL");
         return false;
@@ -435,7 +452,7 @@ bool Parser::reconocerPrincipal(AstNodo& principal) {
         return false;
     }
 
-    AstNodo nodo("Principal", tipoRetorno);
+    AstNodo nodo = crearNodo("Principal", tipoRetorno, tokenMain);
     nodo.agregar(std::move(bloque));
     principal = std::move(nodo);
     return true;
@@ -446,13 +463,14 @@ bool Parser::reconocerPrincipal(AstNodo& principal) {
 // ---------------------------------------------------------------------------
 
 bool Parser::reconocerBloque(AstNodo& bloque) {
+    const Token tokenLlave = actual();
     if (!consumir(LLAVE_IZQ)) {
         errorActual("'{' para iniciar el bloque", "BLOQUE",
                     "El cuerpo debe ir entre llaves: { ... }");
         return false;
     }
 
-    const int lineaApertura = flujo[pos - 1].linea;
+    const int lineaApertura = tokenLlave.linea;
 
     std::vector<AstNodo> declaraciones;
     if (!reconocerListaVariables(declaraciones)) {
@@ -479,7 +497,7 @@ bool Parser::reconocerBloque(AstNodo& bloque) {
         return false;
     }
 
-    AstNodo nodo("Bloque");
+    AstNodo nodo = crearNodo("Bloque", "", tokenLlave);
     for (AstNodo& declaracion : declaraciones) {
         nodo.agregar(std::move(declaracion));
     }
@@ -506,12 +524,13 @@ bool Parser::reconocerListaVariables(std::vector<AstNodo>& declaraciones) {
 }
 
 bool Parser::reconocerDeclaracion(AstNodo& declaracion) {
+    const Token tokenTipo = actual();
     InfoTipo tipo;
     if (!reconocerTipo(tipo)) {
         return false;
     }
 
-    AstNodo nodo("Declaracion", tipo.completo);
+    AstNodo nodo = crearNodo("Declaracion", tipo.completo, tokenTipo);
     if (!reconocerListaId(nodo)) {
         return false;
     }
@@ -532,7 +551,8 @@ bool Parser::reconocerListaId(AstNodo& declaracion) {
                     "Ejemplo: int edad, promedio;");
         return false;
     }
-    declaracion.agregar(AstNodo("Variable", actual().lexema));
+    const Token tokenVariable = actual();
+    declaracion.agregar(crearNodo("Variable", tokenVariable.lexema, tokenVariable));
     avanzar();
 
     if (comprobar(CORCH_IZQ)) {
@@ -546,7 +566,9 @@ bool Parser::reconocerListaId(AstNodo& declaracion) {
             errorActual("un nombre de variable (ID) después de ','", "LISTA_ID");
             return false;
         }
-        declaracion.agregar(AstNodo("Variable", actual().lexema));
+        const Token tokenSiguiente = actual();
+        declaracion.agregar(
+            crearNodo("Variable", tokenSiguiente.lexema, tokenSiguiente));
         avanzar();
     }
     return true;
@@ -609,6 +631,7 @@ bool Parser::reconocerComando(AstNodo& comando) {
 // ---------------------------------------------------------------------------
 
 bool Parser::reconocerLectura(AstNodo& comando) {
+    const Token tokenScanf = actual();
     if (!consumir(SCANF)) {
         errorActual("'scanf'", "LECTURA");
         return false;
@@ -618,7 +641,7 @@ bool Parser::reconocerLectura(AstNodo& comando) {
         return false;
     }
 
-    AstNodo lectura("Lectura");
+    AstNodo lectura = crearNodo("Lectura", "", tokenScanf);
 
     if (comprobar(PAR_DER)) {
         errorActual("al menos un identificador en 'scanf'", "LECTURA");
@@ -631,7 +654,8 @@ bool Parser::reconocerLectura(AstNodo& comando) {
             return false;
         }
 
-        AstNodo termino("Identificador", actual().lexema);
+        const Token tokenId = actual();
+        AstNodo termino = crearNodo("Identificador", tokenId.lexema, tokenId);
         avanzar();
         if (!reconocerDimension2(termino)) {
             return false;
@@ -661,6 +685,7 @@ bool Parser::reconocerLectura(AstNodo& comando) {
 // ---------------------------------------------------------------------------
 
 bool Parser::reconocerEscritura(AstNodo& comando) {
+    const Token tokenPrintln = actual();
     if (!consumir(PRINTLN)) {
         errorActual("'println'", "ESCRITURA");
         return false;
@@ -670,7 +695,7 @@ bool Parser::reconocerEscritura(AstNodo& comando) {
         return false;
     }
 
-    AstNodo escritura("Escritura");
+    AstNodo escritura = crearNodo("Escritura", "", tokenPrintln);
 
     if (comprobar(PAR_DER)) {
         errorActual("al menos un término en 'println'", "ESCRITURA");
@@ -679,17 +704,21 @@ bool Parser::reconocerEscritura(AstNodo& comando) {
 
     while (true) {
         if (comprobar(ID)) {
-            AstNodo termino("Identificador", actual().lexema);
+            const Token tokenId = actual();
+            AstNodo termino = crearNodo("Identificador", tokenId.lexema, tokenId);
             avanzar();
             if (!reconocerDimension2(termino)) {
                 return false;
             }
             escritura.agregar(std::move(termino));
         } else if (comprobar(NUM_INT) || comprobar(NUM_DEC)) {
-            escritura.agregar(AstNodo("Literal", actual().lexema));
+            const Token tokenLiteral = actual();
+            escritura.agregar(
+                crearNodo("Literal", tokenLiteral.lexema, tokenLiteral));
             avanzar();
         } else if (comprobar(TEXTO)) {
-            escritura.agregar(AstNodo("Texto", actual().lexema));
+            const Token tokenTexto = actual();
+            escritura.agregar(crearNodo("Texto", tokenTexto.lexema, tokenTexto));
             avanzar();
         } else {
             errorActual("un identificador, una constante o un texto",
@@ -720,6 +749,7 @@ bool Parser::reconocerEscritura(AstNodo& comando) {
 // ---------------------------------------------------------------------------
 
 bool Parser::reconocerSeleccion(AstNodo& comando) {
+    const Token tokenIf = actual();
     if (!consumir(IF)) {
         errorActual("'if'", "SELECCION");
         return false;
@@ -744,7 +774,7 @@ bool Parser::reconocerSeleccion(AstNodo& comando) {
         return false;
     }
 
-    AstNodo seleccion("If");
+    AstNodo seleccion = crearNodo("If", "", tokenIf);
     AstNodo nodoCondicion("Condicion");
     nodoCondicion.agregar(std::move(condicion));
     seleccion.agregar(std::move(nodoCondicion));
@@ -786,6 +816,7 @@ bool Parser::reconocerSino(AstNodo& sino) {
 // ---------------------------------------------------------------------------
 
 bool Parser::reconocerMientras(AstNodo& comando) {
+    const Token tokenWhile = actual();
     if (!consumir(WHILE)) {
         errorActual("'while'", "MIENTRAS");
         return false;
@@ -810,7 +841,7 @@ bool Parser::reconocerMientras(AstNodo& comando) {
         return false;
     }
 
-    AstNodo mientras("While");
+    AstNodo mientras = crearNodo("While", "", tokenWhile);
     AstNodo nodoCondicion("Condicion");
     nodoCondicion.agregar(std::move(condicion));
     mientras.agregar(std::move(nodoCondicion));
@@ -833,7 +864,8 @@ bool Parser::reconocerAsignacion(AstNodo& comando) {
         return false;
     }
 
-    AstNodo asignacion("Asignacion", actual().lexema);
+    const Token tokenId = actual();
+    AstNodo asignacion = crearNodo("Asignacion", tokenId.lexema, tokenId);
     avanzar();
 
     if (comprobar(CORCH_IZQ)) {
@@ -890,7 +922,8 @@ bool Parser::reconocerFuncion(AstNodo& llamada) {
         return false;
     }
 
-    AstNodo nodo("Llamada", actual().lexema);
+    const Token tokenId = actual();
+    AstNodo nodo = crearNodo("Llamada", tokenId.lexema, tokenId);
     avanzar();
 
     if (!consumir(PAR_IZQ)) {
@@ -936,12 +969,13 @@ bool Parser::reconocerArgumentos(std::vector<AstNodo>& argumentos) {
 // ---------------------------------------------------------------------------
 
 bool Parser::reconocerRetorno(AstNodo& comando) {
+    const Token tokenReturn = actual();
     if (!consumir(RETURN)) {
         errorActual("'return'", "RETORNO");
         return false;
     }
 
-    AstNodo retorno("Retorno");
+    AstNodo retorno = crearNodo("Retorno", "", tokenReturn);
 
     if (comprobar(PUNTO_COMA)) {
         errorActual("una expresión después de 'return'", "RETORNO");
@@ -974,7 +1008,7 @@ bool Parser::reconocerExpresion(AstNodo& expr) {
 // EXPRESION_O -> EXPRESION_Y ( || EXPRESION_Y )*
 bool Parser::reconocerExpresionO(AstNodo& expr) {
     std::vector<AstNodo> operandos;
-    std::vector<std::string> operadores;
+    std::vector<Token> operadores;
 
     AstNodo primero;
     if (!reconocerExpresionY(primero)) {
@@ -983,7 +1017,7 @@ bool Parser::reconocerExpresionO(AstNodo& expr) {
     operandos.push_back(std::move(primero));
 
     while (comprobar(OR)) {
-        operadores.push_back(actual().lexema);
+        operadores.push_back(actual());
         avanzar();
         AstNodo siguiente;
         if (!reconocerExpresionY(siguiente)) {
@@ -994,7 +1028,8 @@ bool Parser::reconocerExpresionO(AstNodo& expr) {
 
     AstNodo resultado = std::move(operandos.back());
     for (std::size_t i = operadores.size(); i-- > 0;) {
-        AstNodo binaria("Binaria", operadores[i]);
+        AstNodo binaria =
+            crearNodo("Binaria", operadores[i].lexema, operadores[i]);
         binaria.agregar(std::move(operandos[i]));
         binaria.agregar(std::move(resultado));
         resultado = std::move(binaria);
@@ -1007,7 +1042,7 @@ bool Parser::reconocerExpresionO(AstNodo& expr) {
 // EXPRESION_Y -> EXPRESION_RELACIONAL ( && EXPRESION_RELACIONAL )*
 bool Parser::reconocerExpresionY(AstNodo& expr) {
     std::vector<AstNodo> operandos;
-    std::vector<std::string> operadores;
+    std::vector<Token> operadores;
 
     AstNodo primero;
     if (!reconocerExpresionRelacional(primero)) {
@@ -1016,7 +1051,7 @@ bool Parser::reconocerExpresionY(AstNodo& expr) {
     operandos.push_back(std::move(primero));
 
     while (comprobar(AND)) {
-        operadores.push_back(actual().lexema);
+        operadores.push_back(actual());
         avanzar();
         AstNodo siguiente;
         if (!reconocerExpresionRelacional(siguiente)) {
@@ -1027,7 +1062,8 @@ bool Parser::reconocerExpresionY(AstNodo& expr) {
 
     AstNodo resultado = std::move(operandos.back());
     for (std::size_t i = operadores.size(); i-- > 0;) {
-        AstNodo binaria("Binaria", operadores[i]);
+        AstNodo binaria =
+            crearNodo("Binaria", operadores[i].lexema, operadores[i]);
         binaria.agregar(std::move(operandos[i]));
         binaria.agregar(std::move(resultado));
         resultado = std::move(binaria);
@@ -1045,13 +1081,13 @@ bool Parser::reconocerExpresionRelacional(AstNodo& expr) {
     }
 
     if (comprobar(COMP)) {
-        const std::string operador = actual().lexema;
+        const Token operador = actual();
         avanzar();
         AstNodo derecha;
         if (!reconocerExpresionAditiva(derecha)) {
             return false;
         }
-        AstNodo binaria("Binaria", operador);
+        AstNodo binaria = crearNodo("Binaria", operador.lexema, operador);
         binaria.agregar(std::move(izquierda));
         binaria.agregar(std::move(derecha));
         izquierda = std::move(binaria);
@@ -1064,7 +1100,7 @@ bool Parser::reconocerExpresionRelacional(AstNodo& expr) {
 // EXPRESION_ADITIVA -> EXPRESION_MULTIPLICATIVA ( (+|-) ... )*
 bool Parser::reconocerExpresionAditiva(AstNodo& expr) {
     std::vector<AstNodo> operandos;
-    std::vector<std::string> operadores;
+    std::vector<Token> operadores;
 
     AstNodo primero;
     if (!reconocerExpresionMultiplicativa(primero)) {
@@ -1073,7 +1109,7 @@ bool Parser::reconocerExpresionAditiva(AstNodo& expr) {
     operandos.push_back(std::move(primero));
 
     while (comprobar(SUMA) || comprobar(RESTA)) {
-        operadores.push_back(actual().lexema);
+        operadores.push_back(actual());
         avanzar();
         AstNodo siguiente;
         if (!reconocerExpresionMultiplicativa(siguiente)) {
@@ -1084,7 +1120,8 @@ bool Parser::reconocerExpresionAditiva(AstNodo& expr) {
 
     AstNodo resultado = std::move(operandos.back());
     for (std::size_t i = operadores.size(); i-- > 0;) {
-        AstNodo binaria("Binaria", operadores[i]);
+        AstNodo binaria =
+            crearNodo("Binaria", operadores[i].lexema, operadores[i]);
         binaria.agregar(std::move(operandos[i]));
         binaria.agregar(std::move(resultado));
         resultado = std::move(binaria);
@@ -1097,7 +1134,7 @@ bool Parser::reconocerExpresionAditiva(AstNodo& expr) {
 // EXPRESION_MULTIPLICATIVA -> FACTOR ( (*|/|%) FACTOR )*
 bool Parser::reconocerExpresionMultiplicativa(AstNodo& expr) {
     std::vector<AstNodo> operandos;
-    std::vector<std::string> operadores;
+    std::vector<Token> operadores;
 
     AstNodo primero;
     if (!reconocerFactor(primero)) {
@@ -1106,7 +1143,7 @@ bool Parser::reconocerExpresionMultiplicativa(AstNodo& expr) {
     operandos.push_back(std::move(primero));
 
     while (comprobar(MULT) || comprobar(DIV) || comprobar(MOD)) {
-        operadores.push_back(actual().lexema);
+        operadores.push_back(actual());
         avanzar();
         AstNodo siguiente;
         if (!reconocerFactor(siguiente)) {
@@ -1117,7 +1154,8 @@ bool Parser::reconocerExpresionMultiplicativa(AstNodo& expr) {
 
     AstNodo resultado = std::move(operandos.back());
     for (std::size_t i = operadores.size(); i-- > 0;) {
-        AstNodo binaria("Binaria", operadores[i]);
+        AstNodo binaria =
+            crearNodo("Binaria", operadores[i].lexema, operadores[i]);
         binaria.agregar(std::move(operandos[i]));
         binaria.agregar(std::move(resultado));
         resultado = std::move(binaria);
@@ -1130,7 +1168,7 @@ bool Parser::reconocerExpresionMultiplicativa(AstNodo& expr) {
 // FACTOR -> SIGNO TERMINO | texto | ! FACTOR | ( EXPRESION )
 bool Parser::reconocerFactor(AstNodo& expr) {
     if (comprobar(SUMA) || comprobar(RESTA)) {
-        const std::string signo = actual().lexema;
+        const Token signo = actual();
         avanzar();
 
         AstNodo termino;
@@ -1138,24 +1176,27 @@ bool Parser::reconocerFactor(AstNodo& expr) {
             return false;
         }
 
-        AstNodo unaria("Unaria", signo);
+        AstNodo unaria = crearNodo("Unaria", signo.lexema, signo);
         unaria.agregar(std::move(termino));
         expr = std::move(unaria);
         return true;
     }
 
     if (comprobar(TEXTO)) {
-        expr = AstNodo("Texto", actual().lexema);
+        const Token tokenTexto = actual();
+        expr = crearNodo("Texto", tokenTexto.lexema, tokenTexto);
         avanzar();
         return true;
     }
 
-    if (consumir(NOT)) {
+    if (comprobar(NOT)) {
+        const Token tokenNot = actual();
+        consumir(NOT);
         AstNodo factor;
         if (!reconocerFactor(factor)) {
             return false;
         }
-        AstNodo unaria("Unaria", "!");
+        AstNodo unaria = crearNodo("Unaria", tokenNot.lexema, tokenNot);
         unaria.agregar(std::move(factor));
         expr = std::move(unaria);
         return true;
@@ -1180,7 +1221,8 @@ bool Parser::reconocerFactor(AstNodo& expr) {
 // TERMINO -> id DIMENSION2 | CONSTANTE
 bool Parser::reconocerTermino(AstNodo& expr) {
     if (comprobar(ID)) {
-        AstNodo termino("Identificador", actual().lexema);
+        const Token tokenId = actual();
+        AstNodo termino = crearNodo("Identificador", tokenId.lexema, tokenId);
         avanzar();
         if (!reconocerDimension2(termino)) {
             return false;
@@ -1193,7 +1235,8 @@ bool Parser::reconocerTermino(AstNodo& expr) {
 
 bool Parser::reconocerConstante(AstNodo& expr) {
     if (comprobar(NUM_INT) || comprobar(NUM_DEC)) {
-        expr = AstNodo("Literal", actual().lexema);
+        const Token tokenLiteral = actual();
+        expr = crearNodo("Literal", tokenLiteral.lexema, tokenLiteral);
         avanzar();
         return true;
     }

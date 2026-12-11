@@ -4,7 +4,9 @@
 #include <string>
 #include <vector>
 
+#include "Consola.h"
 #include "Parser.h"
+#include "Semantico.h"
 #include "Token.h"
 
 namespace {
@@ -42,6 +44,19 @@ int columnaVisual(const std::string& linea, int columna) {
     return visual;
 }
 
+void imprimirFragmento(const std::vector<std::string>& lineas, int linea,
+                       int columna) {
+    if (linea < 1 || linea > static_cast<int>(lineas.size())) {
+        return;
+    }
+    const std::string& original =
+        lineas[static_cast<std::size_t>(linea - 1)];
+    std::cout << "   " << std::right << std::setw(4) << linea << " | "
+              << expandirTabs(original) << "\n";
+    std::cout << "        | "
+              << std::string(columnaVisual(original, columna), ' ') << "^\n";
+}
+
 void imprimirError(const ErrorCompilacion& error,
                    const std::vector<std::string>& lineas) {
     const std::string etiqueta =
@@ -50,16 +65,21 @@ void imprimirError(const ErrorCompilacion& error,
     std::cout << etiqueta << " Línea " << error.linea << ": "
               << error.mensaje << "\n";
 
-    if (error.linea >= 1 &&
-        error.linea <= static_cast<int>(lineas.size())) {
-        const std::string& original =
-            lineas[static_cast<std::size_t>(error.linea - 1)];
-        std::cout << "   " << std::right << std::setw(4) << error.linea
-                  << " | " << expandirTabs(original) << "\n";
-        std::cout << "        | "
-                  << std::string(columnaVisual(original, error.columna), ' ')
-                  << "^\n";
+    imprimirFragmento(lineas, error.linea, error.columna);
+
+    if (!error.pista.empty()) {
+        std::cout << "        Sugerencia: " << error.pista << "\n";
     }
+    std::cout << "\n";
+}
+
+void imprimirErrorSemantico(const ErrorSemantico& error,
+                            const std::vector<std::string>& lineas) {
+    std::cout << "[ERROR SEMÁNTICO " << error.codigo << "] Línea "
+              << error.linea << ", columna " << error.columna << ": "
+              << error.mensaje << "\n";
+
+    imprimirFragmento(lineas, error.linea, error.columna);
 
     if (!error.pista.empty()) {
         std::cout << "        Sugerencia: " << error.pista << "\n";
@@ -102,9 +122,19 @@ std::string archivoPorDefecto() {
     return "";
 }
 
+void imprimirEncabezado(const std::string& ruta) {
+    std::cout << std::string(60, '=') << "\n";
+    std::cout << " ANALIZADOR LÉXICO, SINTÁCTICO Y SEMÁNTICO - LENGUAJE LP\n";
+    std::cout << " Entregable 3: integración de fases y tabla de símbolos\n";
+    std::cout << std::string(60, '=') << "\n";
+    std::cout << "Archivo: " << ruta << "\n\n";
+}
+
 }  // namespace
 
 int main(int argc, char* argv[]) {
+    configurarConsolaUtf8();
+
     std::string ruta;
 
     for (int i = 1; i < argc; ++i) {
@@ -141,37 +171,64 @@ int main(int argc, char* argv[]) {
         return 2;
     }
 
-    std::cout << std::string(60, '=') << "\n";
-    std::cout << " ANALIZADOR LÉXICO Y SINTÁCTICO - LENGUAJE LP\n";
-    std::cout << " Entregable 2: gramática completa y AST\n";
-    std::cout << std::string(60, '=') << "\n";
-    std::cout << "Archivo: " << ruta << "\n\n";
+    imprimirEncabezado(ruta);
 
-    const bool exito = parser.analizar();
+    const bool exitoSintactico = parser.analizar();
 
     imprimirTokens(parser.obtenerTokens());
 
-    std::cout << "DIAGNÓSTICO\n";
+    std::cout << "DIAGNÓSTICO LÉXICO Y SINTÁCTICO\n";
     std::cout << std::string(60, '-') << "\n";
     if (parser.obtenerErrores().empty()) {
-        std::cout << "Sin errores sintácticos.\n\n";
+        std::cout << "Sin errores léxicos ni sintácticos.\n\n";
     } else {
         for (const ErrorCompilacion& error : parser.obtenerErrores()) {
             imprimirError(error, parser.obtenerLineas());
         }
     }
 
-    if (exito) {
+    bool exitoSemantico = false;
+
+    if (exitoSintactico) {
         std::cout << "ÁRBOL DE SINTAXIS ABSTRACTA (AST)\n";
         std::cout << std::string(60, '-') << "\n";
         imprimirAst(parser.obtenerAst(), std::cout);
         std::cout << "\n";
+
+        std::cout << std::string(60, '=') << "\n";
+        std::cout << "=== ANÁLISIS SEMÁNTICO ===\n";
+        std::cout << std::string(60, '=') << "\n\n";
+
+        AnalizadorSemantico semantico(parser.obtenerAst());
+        exitoSemantico = semantico.analizar();
+
+        semantico.imprimirTabla(std::cout);
+        std::cout << "\n";
+        semantico.imprimirFirmas(std::cout);
+        std::cout << "\n";
+
+        std::cout << "DIAGNÓSTICO SEMÁNTICO\n";
+        std::cout << std::string(60, '-') << "\n";
+        if (semantico.obtenerErrores().empty()) {
+            std::cout << "Sin errores semánticos.\n\n";
+        } else {
+            for (const ErrorSemantico& error : semantico.obtenerErrores()) {
+                imprimirErrorSemantico(error, parser.obtenerLineas());
+            }
+        }
+    } else {
+        std::cout << "El análisis semántico no se ejecuta porque el programa "
+                     "contiene errores léxicos o sintácticos.\n\n";
     }
 
     std::cout << std::string(60, '=') << "\n";
-    if (exito) {
-        std::cout << "RESULTADO FINAL: PROGRAMA VÁLIDO\n";
+    if (exitoSintactico && exitoSemantico) {
+        std::cout << "RESULTADO FINAL: PROGRAMA SEMÁNTICAMENTE VÁLIDO\n";
         return 0;
+    }
+    if (exitoSintactico) {
+        std::cout << "RESULTADO FINAL: PROGRAMA SEMÁNTICAMENTE INVÁLIDO\n";
+        return 1;
     }
 
     std::cout << "RESULTADO FINAL: PROGRAMA CON ERRORES\n";
